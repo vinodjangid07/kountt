@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/utils/supabase/server";
+import { requireOrgMember } from "@/lib/auth";
+import type { EventRecord } from "@/types/database";
+
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const { role, organization } = await requireOrgMember(`/dashboard/events/${id}`);
+
+  if (role !== "organizer") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const supabase = await createClient();
+  const { data: event } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", id)
+    .eq("organization_id", organization.id)
+    .maybeSingle();
+
+  if (!event) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ event: event as EventRecord });
+}

@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local notes & private credentials
+supabase-prompt.txt
+client_secret_*.json
+plan.md
+context.md
