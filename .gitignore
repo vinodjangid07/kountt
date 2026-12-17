@@ -45,3 +45,5 @@ supabase-prompt.txt
 client_secret_*.json
 plan.md
 context.md
+/supabase/
+/__tests__/
