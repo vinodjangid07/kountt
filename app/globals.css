@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Swiss Paper & Cobalt — Light */
+  /* light theme */
   --canvas: #fafafa;
   --surface: #ffffff;
   --surface-subtle: #f4f4f5;
@@ -33,7 +33,7 @@
 }
 
 .dark {
-  /* Swiss Ink & Cobalt — Dark */
+  /* dark theme */
   --canvas: #09090b;
   --surface: #111114;
   --surface-subtle: #18181d;
@@ -220,7 +220,7 @@ body {
       opacity 150ms ease;
   }
 
-  /* Machined top specular highlight line (zero box-shadow) */
+  /* top highlight */
   .btn-primary::before {
     content: "";
     position: absolute;

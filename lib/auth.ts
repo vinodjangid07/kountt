@@ -1,12 +1,21 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import type { MemberRole, Organization } from "@/types/database";
+
+export const ACTIVE_ORG_COOKIE = "kountt_org_id";
+
+export interface OrgMembershipItem {
+  organization: Organization;
+  role: MemberRole;
+}
 
 export interface AuthContext {
   user: { id: string; email: string; name: string };
   role: MemberRole;
   organization: Organization;
+  memberships: OrgMembershipItem[];
 }
 
 export const requireOrgMember = cache(
@@ -20,26 +29,36 @@ export const requireOrgMember = cache(
       redirect(`/login?next=${encodeURIComponent(nextPath)}`);
     }
 
-    const { data: membership } = await supabase
+    const { data: rows } = await supabase
       .from("members")
       .select(
-        "role, organization:organizations(id, name, contact_email, created_by, created_at)"
+        "role, created_at, organization:organizations(id, name, contact_email, created_by, created_at)"
       )
       .eq("user_id", user.id)
-      .limit(1)
-      .maybeSingle();
+      .order("created_at", { ascending: true });
 
-    if (!membership) {
+    const memberships: OrgMembershipItem[] = [];
+    for (const row of rows ?? []) {
+      const org = Array.isArray(row.organization)
+        ? row.organization[0]
+        : row.organization;
+      if (org) {
+        memberships.push({
+          organization: org as Organization,
+          role: row.role as MemberRole,
+        });
+      }
+    }
+
+    if (memberships.length === 0) {
       redirect("/onboarding");
     }
 
-    const org = Array.isArray(membership.organization)
-      ? membership.organization[0]
-      : membership.organization;
-
-    if (!org) {
-      redirect("/onboarding");
-    }
+    const cookieOrgId = (await cookies()).get(ACTIVE_ORG_COOKIE)?.value;
+    const active =
+      (cookieOrgId
+        ? memberships.find((m) => m.organization.id === cookieOrgId)
+        : undefined) ?? memberships[0];
 
     const meta = user.user_metadata as
       | { full_name?: string; name?: string }
@@ -53,8 +72,9 @@ export const requireOrgMember = cache(
         email,
         name: meta?.full_name ?? meta?.name ?? fallbackName,
       },
-      role: membership.role as MemberRole,
-      organization: org as Organization,
+      role: active.role,
+      organization: active.organization,
+      memberships,
     };
   }
 );

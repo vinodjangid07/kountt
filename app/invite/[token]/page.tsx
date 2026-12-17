@@ -1,9 +1,18 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { KounttLogo } from "@/components/kountt-logo";
 import { AuthCardSkeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: "Club Invitation",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 async function InviteContent({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kountt
 
-## Getting Started
+Free event registration, UPI payment verification, and single-use QR gate check-in for college clubs and campus organizers.
 
-First, run the development server:
+Live at [kountt.vinodjangid.site](https://kountt.vinodjangid.site).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Event Setup & Customization:** Publish event pages with a shareable link, capacity cap, custom registration questions, optional approval gate, and optional gate QR scanning.
+- **Accountless Registration:** Students register directly from a link with no account needed, protected by Cloudflare Turnstile and server-side rate limiting. Atomic database capacity checks prevent overselling during simultaneous submissions.
+- **UPI Payment & UTR Verification:** Collects 12-digit UTR references (unique per event to prevent reuse) and optional payment screenshots stored in private buckets with signed organizer URLs.
+- **Fast Approvals & CSV Auto-Match:** Review entries individually, upload a bank statement CSV to match UTR references and amounts automatically, approve or reject with a reason, and export registration or arrival CSVs.
+- **Interactive Passes & Transactional Emails:** Sends HTML approval passes (with embedded QR codes) and rejection updates through Resend, paired with an interactive pass page supporting pending, confirmed, QR-enabled, and voided states.
+- **Gate QR Scanning & Live Arrivals:** Invite gate volunteers with scoped permissions to scan single-use QR passes from any phone camera while organizers track check-ins live.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4
+- **Animation & 3D:** Motion (`motion/react`), Three.js, AnimateIcons, Lucide React
+- **State & Caching:** TanStack Query, Next.js TopLoader, `next-themes`
+- **Backend & Database:** Supabase (PostgreSQL, Row-Level Security, Google OAuth, Realtime, Private Storage)
+- **QR, Email & Protection:** `qrcode`, `html5-qrcode`, Resend, Cloudflare Turnstile
+- **Hosting:** Netlify
 
-## Learn More
+## Credits
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Designed & built by [Vinod Jangid](https://vinodjangid.site).

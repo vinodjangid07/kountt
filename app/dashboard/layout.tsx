@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { createClient } from "@/utils/supabase/server";
 import { requireOrgMember } from "@/lib/auth";
 import {
@@ -7,12 +8,20 @@ import {
 } from "@/components/dashboard-shell";
 import { WorkspaceShellSkeleton } from "@/components/ui/skeleton";
 
+export const metadata: Metadata = {
+  title: "Workspace",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 async function DashboardLayoutInner({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, role, organization } = await requireOrgMember("/dashboard");
+  const { user, role, organization, memberships } = await requireOrgMember("/dashboard");
   const supabase = await createClient();
 
   const { data: events } = await supabase
@@ -25,6 +34,11 @@ async function DashboardLayoutInner({
     <DashboardShell
       organizationId={organization.id}
       organizationName={organization.name}
+      organizations={memberships.map((m) => ({
+        id: m.organization.id,
+        name: m.organization.name,
+        role: m.role,
+      }))}
       role={role}
       userId={user.id}
       userName={user.name}

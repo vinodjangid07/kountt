@@ -4,12 +4,14 @@ import {
   LegalPageLayout,
   type LegalSection,
 } from "@/components/ui/legal-page-layout";
+import { buildPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — Kountt",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms of Service",
   description:
     "Terms governing event creation, organizer payment verification, attendee tickets, and use of Kountt.",
-};
+  path: "/terms",
+});
 
 const TERMS_SECTIONS: LegalSection[] = [
   {

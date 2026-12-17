@@ -53,10 +53,10 @@ function buildLoginVaultScene({
   });
 
   const vaultGroup = new THREE.Group();
-  const ring1Geo = new THREE.TorusGeometry(1.52, 0.085, 28, 128);
-  const ring2Geo = new THREE.TorusGeometry(1.16, 0.072, 24, 112);
-  const ring3Geo = new THREE.TorusGeometry(0.8, 0.058, 22, 96);
-  const guideGeo = new THREE.TorusGeometry(1.88, 0.006, 12, 128);
+  const ring1Geo = new THREE.TorusGeometry(1.52, 0.085, 20, 96);
+  const ring2Geo = new THREE.TorusGeometry(1.16, 0.072, 18, 84);
+  const ring3Geo = new THREE.TorusGeometry(0.8, 0.058, 16, 72);
+  const guideGeo = new THREE.TorusGeometry(1.88, 0.006, 10, 96);
   const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
 
   const ring1 = new THREE.Mesh(ring1Geo, chromeMat);

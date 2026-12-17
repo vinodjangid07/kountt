@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
@@ -9,6 +10,15 @@ import { SiteFooter } from "@/components/ui/footer";
 import { PublicHeader } from "@/components/ui/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RegistrationStatus } from "@/types/database";
+
+export const metadata: Metadata = {
+  title: "Event Pass",
+  description: "View your registration status and entry pass on Kountt.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 interface StatusPayload {
   id: string;

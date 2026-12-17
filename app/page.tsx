@@ -1,6 +1,7 @@
 import { cache, Suspense } from "react";
+import type { Metadata } from "next";
 import { createClient } from "@/utils/supabase/server";
-import { Hero3DK } from "@/components/hero-3d-k";
+import { Hero3DKLazy } from "@/components/hero-3d-lazy";
 import { LandingLoader } from "@/components/landing-loader";
 import {
   LandingHeroReveal,
@@ -15,6 +16,62 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { SiteFooter } from "@/components/ui/footer";
 import { LuxuryCobaltLink } from "@/components/ui/luxury-button";
 import { PublicHeader } from "@/components/ui/site-header";
+import {
+  OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: SITE_TITLE,
+  },
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    siteName: SITE_NAME,
+    type: "website",
+    images: [OG_IMAGE],
+  },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: SITE_NAME,
+      url: SITE_URL,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      image: `${SITE_URL}${OG_IMAGE.url}`,
+      description: SITE_DESCRIPTION,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "INR",
+      },
+      author: {
+        "@type": "Person",
+        name: "Vinod Jangid",
+        url: "https://vinodjangid.site",
+      },
+    },
+  ],
+};
 
 const getSignedInState = cache(async (): Promise<boolean> => {
   const supabase = await createClient();
@@ -25,12 +82,7 @@ const getSignedInState = cache(async (): Promise<boolean> => {
 });
 
 function DefaultNavActions() {
-  return (
-    <div className="flex items-center gap-4">
-      <NavUnderlineLink href="/login">Sign in</NavUnderlineLink>
-      <LuxuryCobaltLink href="/login" label="Get started" size="sm" />
-    </div>
-  );
+  return <LuxuryCobaltLink href="/login" label="Get started" size="sm" />;
 }
 
 async function NavAuthActions() {
@@ -81,16 +133,22 @@ const GUARANTEES = [
 export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col bg-canvas text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c"),
+        }}
+      />
       <LandingLoader />
 
       <PublicHeader
         overlay
         rightContent={
           <>
-            <NavUnderlineLink href="#workflow" className="hidden sm:inline">
+            <NavUnderlineLink href="#workflow" className="hidden sm:inline-block">
               How it works
             </NavUnderlineLink>
-            <NavUnderlineLink href="#architecture" className="hidden sm:inline">
+            <NavUnderlineLink href="#architecture" className="hidden sm:inline-block">
               Security
             </NavUnderlineLink>
             <ThemeToggle />
@@ -102,12 +160,8 @@ export default function Home() {
       />
 
       <main className="flex-1">
-        {/* Full-viewport Hero on Desktop; natural tight vertical rhythm on Tablet & Mobile */}
+        {/* hero */}
         <section className="relative flex w-full flex-col overflow-hidden px-6 pt-24 pb-14 sm:px-10 sm:pt-28 sm:pb-16 lg:min-h-dvh lg:justify-between lg:px-14 lg:pt-28 lg:pb-12 xl:px-20">
-          <div className="hidden lg:block lg:absolute lg:inset-0 lg:z-10">
-            <Hero3DK />
-          </div>
-
           <LandingHeroReveal className="flex flex-1 flex-col justify-between">
             <div className="pointer-events-none relative z-20 lg:max-w-[50%]">
               <RevealItem>
@@ -121,9 +175,9 @@ export default function Home() {
               </RevealItem>
             </div>
 
-            <RevealItem className="my-5 h-[290px] w-full sm:my-6 sm:h-[380px] md:h-[420px] lg:hidden">
-              <Hero3DK />
-            </RevealItem>
+            <div className="my-5 h-[290px] w-full sm:my-6 sm:h-[380px] md:h-[420px] lg:absolute lg:inset-0 lg:z-10 lg:my-0 lg:h-auto">
+              <Hero3DKLazy />
+            </div>
 
             <div className="pointer-events-none relative z-20 flex flex-col gap-6 pt-2 lg:mt-auto lg:flex-row lg:items-end lg:justify-between lg:pt-6">
               <RevealItem>
@@ -154,25 +208,12 @@ export default function Home() {
           </LandingHeroReveal>
         </section>
 
-        {/* How it works — Tightly Proportioned Product Specimens */}
-        <section
-          id="workflow"
-          className="bg-surface py-20 sm:py-24 lg:py-32"
-        >
-          <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20">
-            <ScrollReveal>
-              <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.03em] leading-[1.12] text-ink sm:text-4xl lg:text-5xl">
-                Everything organizers need from sign-up link to door check-in.
-              </h2>
-            </ScrollReveal>
-
-            <ScrollReveal delay={0.08}>
-              <WorkflowShowcase />
-            </ScrollReveal>
-          </div>
+        {/* workflow showcase */}
+        <section id="workflow" className="bg-surface">
+          <WorkflowShowcase />
         </section>
 
-        {/* Security & Reliability — Asymmetric Staggered Spread */}
+        {/* security */}
         <section
           id="architecture"
           className="bg-canvas py-20 sm:py-24 lg:py-32"
@@ -214,7 +255,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Closing CTA */}
+        {/* cta */}
         <section className="bg-surface py-20 sm:py-24 lg:py-32">
           <ScrollReveal className="flex w-full flex-col items-start justify-between gap-8 px-6 sm:px-10 lg:flex-row lg:items-end lg:px-14 xl:px-20">
             <div>

@@ -1,10 +1,6 @@
 import * as THREE from "three";
 
-/**
- * Builds an HDR Studio Environment Map via PMREMGenerator.fromScene
- * with a cool steel enclosure, dark horizon gobo bands, and HDR (> 1.0)
- * softbox blades so bare metallic chrome surfaces read as mirror mercury.
- */
+// studio hdr environment map for metallic reflections
 export function buildChromiumHdrEnv(renderer: THREE.WebGLRenderer) {
   const envScene = new THREE.Scene();
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);

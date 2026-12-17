@@ -1,11 +1,40 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
-import { LoginChromeStage } from "@/components/login-stage";
-import { RevealGroup, RevealItem } from "@/components/motion/primitives";
+import { LoginChromeStageLazy } from "@/components/login-stage-lazy";
+import {
+  NavUnderlineLink,
+  RevealGroup,
+  RevealItem,
+} from "@/components/motion/primitives";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { PublicHeader } from "@/components/ui/site-header";
+import { OG_IMAGE, SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description:
+    "Sign in to Kountt to manage club events, verify UPI payments, and scan passes at the gate.",
+  alternates: {
+    canonical: "/login",
+  },
+  openGraph: {
+    title: `Sign In | ${SITE_NAME}`,
+    description:
+      "Sign in to Kountt to manage club events, verify UPI payments, and scan passes at the gate.",
+    url: "/login",
+    siteName: SITE_NAME,
+    type: "website",
+    images: [OG_IMAGE],
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 async function LoginRedirectGuard({
   searchParams,
@@ -60,12 +89,23 @@ export default function LoginPage({
         <LoginRedirectGuard searchParams={searchParams} />
       </Suspense>
 
-      <PublicHeader overlay compactPadding />
+      <PublicHeader
+        overlay
+        compactPadding
+        rightContent={
+          <>
+            <NavUnderlineLink href="/" className="hidden lg:inline-block">
+              Back home
+            </NavUnderlineLink>
+            <ThemeToggle />
+          </>
+        }
+      />
 
-      {/* Left Spatial WebGL Vault Stage (Desktop) */}
+      {/* desktop 3d stage */}
       <div className="relative hidden overflow-hidden border-r border-hairline bg-surface/35 lg:flex lg:w-[55%] lg:flex-col lg:justify-end">
         <div className="absolute inset-0 z-10">
-          <LoginChromeStage />
+          <LoginChromeStageLazy />
         </div>
 
         <RevealGroup className="pointer-events-none relative z-20 p-12 xl:p-16">
@@ -85,7 +125,7 @@ export default function LoginPage({
         </RevealGroup>
       </div>
 
-      {/* Right Interactive Auth Panel — mounts once continuously without Suspense swap */}
+      {/* auth panel */}
       <main className="flex min-h-dvh flex-1 flex-col justify-center px-6 py-24 sm:px-10 lg:w-[45%] lg:px-14 xl:px-20">
         <RevealGroup className="mx-auto w-full max-w-sm">
           <RevealItem>

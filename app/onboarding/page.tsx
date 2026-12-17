@@ -1,9 +1,18 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { KounttLogo } from "@/components/kountt-logo";
 import { OnboardingForm } from "@/components/onboarding-form";
 import { AuthCardSkeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: "Workspace Setup",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 async function OnboardingContent() {
   const supabase = await createClient();

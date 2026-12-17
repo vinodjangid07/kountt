@@ -3,12 +3,14 @@ import {
   LegalPageLayout,
   type LegalSection,
 } from "@/components/ui/legal-page-layout";
+import { buildPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — Kountt",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy",
   description:
     "How Kountt handles organizer sign-in details, participant registrations, payment proofs, and ticket verification.",
-};
+  path: "/privacy",
+});
 
 const PRIVACY_SECTIONS: LegalSection[] = [
   {

@@ -146,7 +146,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
     month: "short",
   });
 
-  // Subtle physical card tilt without a bright pointer spotlight
+  // damped card tilt
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const springCfg = { stiffness: 180, damping: 26, mass: 0.7 };
@@ -187,17 +187,17 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
         }}
         className="relative flex w-full flex-col lg:flex-row"
       >
-        {/* MAIN TICKET BODY */}
+        {/* main ticket */}
         <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface">
           <TicketShineLayer />
 
-          {/* Edge Spine */}
+          {/* accent spine */}
           <div
             aria-hidden="true"
-            className={`h-[3px] w-full shrink-0 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[3px] ${theme.accentBg}`}
+            className={`h-[3px] w-full shrink-0 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto md:w-[3px] lg:w-[3px] ${theme.accentBg}`}
           />
 
-          {/* Top Ticket Band */}
+          {/* header */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-6 py-4 lg:pl-8">
             <div className="flex items-center gap-3">
               <KounttLogo size="sm" />
@@ -221,7 +221,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
             </div>
           </div>
 
-          {/* Core Event Details */}
+          {/* event details */}
           <div className="relative z-10 flex flex-1 flex-col justify-between gap-6 px-6 py-6 lg:px-7 lg:pl-8">
             <div>
               <h1
@@ -234,7 +234,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
                 {pass.eventTitle}
               </h1>
 
-              {/* Manifest Grid */}
+              {/* schedule */}
               <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-hairline py-4 lg:grid-cols-3">
                 <div>
                   <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
@@ -286,7 +286,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
               )}
             </div>
 
-            {/* Pass Holder Footer */}
+            {/* holder */}
             <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
               <div className="min-w-0">
                 <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
@@ -312,7 +312,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
           </div>
         </div>
 
-        {/* PERFORATION BRIDGE */}
+        {/* perforation */}
         <div
           aria-hidden="true"
           className="relative z-10 flex items-center justify-center px-5 lg:px-0 lg:py-5"
@@ -320,11 +320,11 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
           <div className="h-px w-full border-t border-dashed border-hairline-hover lg:h-full lg:w-px lg:border-t-0 lg:border-l" />
         </div>
 
-        {/* TEAR-OFF GATE STUB */}
+        {/* tear stub */}
         <div className="relative flex w-full shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:w-[252px]">
           <TicketShineLayer />
 
-          {/* Top Stub Meta */}
+          {/* stub header */}
           <div className="relative z-10 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
             <span>
               {kind === "rejected"
@@ -347,7 +347,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
             </span>
           </div>
 
-          {/* Center Stub Graphic */}
+          {/* stub body */}
           <div className="relative z-10 my-5 flex flex-col items-center justify-center">
             {kind === "approved_qr" && pass.ticketToken && (
               <div className="relative p-2.5">
@@ -409,7 +409,7 @@ export function InteractiveTicket({ pass }: { pass: TicketPassData }) {
             )}
           </div>
 
-          {/* Bottom Serial & Barcode */}
+          {/* barcode */}
           <div className="relative z-10 space-y-2">
             <TicketBarcode muted={kind === "pending" || kind === "rejected"} />
             <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">

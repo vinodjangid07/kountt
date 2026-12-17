@@ -5,71 +5,83 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import Link from "next/link";
-import { MotionConfig, motion, type Variants } from "motion/react";
+import { MotionConfig, motion, useInView, type Variants } from "motion/react";
 
 export const KOUNTT_EASE = [0.22, 1, 0.36, 1] as const;
 
+export type IntroPhase = "loading" | "lifting" | "ready";
+
 interface LandingIntroContextValue {
-  introActive: boolean;
+  introPhase: IntroPhase;
   heroReady: boolean;
   webglReady: boolean;
   markWebglReady: () => void;
-  completeIntro: () => void;
+  beginLift: () => void;
+  finishIntro: () => void;
 }
 
 const LandingIntroContext = createContext<LandingIntroContextValue>({
-  introActive: false,
+  introPhase: "ready",
   heroReady: true,
   webglReady: false,
   markWebglReady: () => {},
-  completeIntro: () => {},
+  beginLift: () => {},
+  finishIntro: () => {},
 });
 
 export function useLandingIntro() {
   return useContext(LandingIntroContext);
 }
 
-/**
- * Lives in root layout across route changes so return navigation (/login -> /)
- * never replays the cold-entry loader curtain or delays hero choreography.
- * Avoids calling usePathname() in the root provider so dynamic routes prerender cleanly.
- */
+// shares intro state across routes without blocking prerender
 export function AppMotionProvider({ children }: { children: React.ReactNode }) {
-  const [introActive, setIntroActive] = useState(true);
-  const [heroReady, setHeroReady] = useState(false);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("loading");
   const [webglReady, setWebglReady] = useState(false);
 
   const markWebglReady = useCallback(() => {
     setWebglReady(true);
   }, []);
 
-  const completeIntro = useCallback(() => {
-    setIntroActive(false);
-    setHeroReady(true);
+  const beginLift = useCallback(() => {
+    setIntroPhase((prev) => (prev === "loading" ? "lifting" : prev));
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    setIntroPhase("ready");
   }, []);
 
   useEffect(() => {
-    if (window.location.pathname !== "/" && introActive) {
+    if (window.location.pathname !== "/" && introPhase !== "ready") {
       const id = requestAnimationFrame(() => {
-        setIntroActive(false);
-        setHeroReady(true);
+        setIntroPhase("ready");
       });
       return () => cancelAnimationFrame(id);
     }
-  }, [introActive]);
+  }, [introPhase]);
+
+  useEffect(() => {
+    if (introPhase !== "lifting") return;
+    // ensure scroll unlocks if exit callback is skipped
+    const guard = window.setTimeout(() => {
+      setIntroPhase("ready");
+    }, 800);
+    return () => window.clearTimeout(guard);
+  }, [introPhase]);
 
   return (
     <MotionConfig reducedMotion="user">
       <LandingIntroContext.Provider
         value={{
-          introActive,
-          heroReady,
+          introPhase,
+          heroReady: introPhase === "ready",
           webglReady,
           markWebglReady,
-          completeIntro,
+          beginLift,
+          finishIntro,
         }}
       >
         {children}
@@ -147,11 +159,16 @@ export function ScrollReveal({
   className?: string;
   delay?: number;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.16 });
+  const { heroReady } = useLandingIntro();
+  const visible = heroReady && inView;
+
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.16 }}
+      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
       transition={{ duration: 0.58, delay, ease: KOUNTT_EASE }}
       className={className}
     >
@@ -179,7 +196,7 @@ export function NavUnderlineLink({
       initial="rest"
       whileHover="hover"
       whileFocus="hover"
-      className={`relative inline-block py-0.5 text-sm font-medium text-ink-secondary transition-colors hover:text-ink ${className}`}
+      className="relative inline-block whitespace-nowrap py-0.5 text-sm font-medium text-ink-secondary transition-colors hover:text-ink"
     >
       <span>{children}</span>
       <motion.span
@@ -191,9 +208,19 @@ export function NavUnderlineLink({
     </motion.span>
   );
 
+  const outerCls = className || "inline-block";
+
   if (href.startsWith("#")) {
-    return <a href={href}>{inner}</a>;
+    return (
+      <a href={href} className={outerCls}>
+        {inner}
+      </a>
+    );
   }
 
-  return <Link href={href}>{inner}</Link>;
+  return (
+    <Link href={href} className={outerCls}>
+      {inner}
+    </Link>
+  );
 }

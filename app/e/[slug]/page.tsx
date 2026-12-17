@@ -1,10 +1,72 @@
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { getPublicEventBySlug } from "@/utils/supabase/public";
 import { KounttLogo } from "@/components/kountt-logo";
 import { RegistrationForm, type PublicEventData } from "@/components/registration-form";
 import { SiteFooter } from "@/components/ui/footer";
 import { PublicEventSkeleton } from "@/components/ui/skeleton";
+import { OG_IMAGE, SITE_NAME } from "@/lib/site";
+
+const loadEventMeta = cache(async (slug: string) => {
+  return getPublicEventBySlug(slug);
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const event = await loadEventMeta(slug);
+
+  if (!event) {
+    return {
+      title: "Event Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const whenText = new Date(event.event_date).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const entryText = event.is_paid ? `₹${event.price} entry` : "Free entry";
+  const rawDesc =
+    event.description?.trim() ||
+    `${event.title} by ${event.organization.name} on ${whenText} at ${event.venue}. ${entryText}.`;
+  const description =
+    rawDesc.length > 158 ? `${rawDesc.slice(0, 155).trimEnd()}...` : rawDesc;
+
+  return {
+    title: event.title,
+    description,
+    alternates: {
+      canonical: `/e/${slug}`,
+    },
+    openGraph: {
+      title: `${event.title} | ${event.organization.name}`,
+      description,
+      url: `/e/${slug}`,
+      siteName: SITE_NAME,
+      type: "website",
+      images: [
+        {
+          ...OG_IMAGE,
+          alt: `${event.title} on Kountt`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${event.title} | ${event.organization.name}`,
+      description,
+      images: [OG_IMAGE.url],
+    },
+  };
+}
 
 async function PublicEventContent({
   params,

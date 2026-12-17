@@ -361,7 +361,7 @@ export function EventForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Primary Column: Event Details & Custom Questions */}
+        {/* details */}
         <div className="space-y-6 lg:col-span-7">
           <SectionCard title="Event Details">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -570,7 +570,7 @@ export function EventForm({
           </SectionCard>
         </div>
 
-        {/* Secondary Column: Ticketing & Entry */}
+        {/* ticketing */}
         <div className="lg:col-span-5">
           <SectionCard title="Ticketing & Entry">
             <div className="divide-y divide-surface-subtle">

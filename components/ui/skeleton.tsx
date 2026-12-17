@@ -10,7 +10,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 export function WorkspaceShellSkeleton() {
   return (
     <div className="min-h-screen bg-canvas lg:flex">
-      {/* Desktop Fixed Sidebar Skeleton */}
+      {/* desktop sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-hairline lg:bg-surface">
         <div className="flex h-14 items-center border-b border-hairline px-5">
           <Skeleton className="h-5 w-16" />
@@ -32,7 +32,7 @@ export function WorkspaceShellSkeleton() {
         </div>
       </aside>
 
-      {/* Mobile & Tablet Topbar Skeleton */}
+      {/* mobile topbar */}
       <div className="flex h-14 items-center justify-between border-b border-hairline bg-surface px-4 lg:hidden">
         <div className="flex items-center gap-3">
           <Skeleton className="h-8 w-8 rounded-lg" />
@@ -44,7 +44,7 @@ export function WorkspaceShellSkeleton() {
         </div>
       </div>
 
-      {/* Main Content Area Skeleton */}
+      {/* main */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <div className="hidden h-14 items-center justify-between border-b border-hairline bg-surface px-8 lg:flex">
           <Skeleton className="h-4 w-48" />
@@ -337,13 +337,36 @@ export function FormSkeleton() {
 
 export function PublicEventSkeleton() {
   return (
-    <div className="mx-auto max-w-xl space-y-6 px-4 py-12">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto w-full max-w-xl flex-1 px-4 py-10">
+      <div className="mb-6 flex items-center justify-between">
         <Skeleton className="h-5 w-16" />
         <Skeleton className="h-4 w-28" />
       </div>
-      <Skeleton className="h-56 w-full rounded-xl" />
-      <Skeleton className="h-80 w-full rounded-xl" />
+
+      <div className="surface-card p-6 sm:p-7">
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="mt-2.5 h-8 w-3/4" />
+
+        <div className="mt-5 grid grid-cols-2 gap-4 border-t border-surface-subtle pt-5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-1.5">
+              <Skeleton className="h-3 w-14" />
+              <Skeleton className="h-4 w-28" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="surface-card mt-6 space-y-5 p-6 sm:p-7">
+        <Skeleton className="h-5 w-36" />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="space-y-1.5">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-9 w-full rounded-lg" />
+          </div>
+        ))}
+        <Skeleton className="h-10 w-full rounded-lg" />
+      </div>
     </div>
   );
 }

@@ -47,11 +47,11 @@ function createKGeometries() {
   const extrudeSettings: THREE.ExtrudeGeometryOptions = {
     depth: 0.44,
     bevelEnabled: true,
-    bevelSegments: 10,
+    bevelSegments: 6,
     steps: 1,
     bevelSize: 0.068,
     bevelThickness: 0.09,
-    curveSegments: 18,
+    curveSegments: 12,
   };
 
   const stemGeo = new THREE.ExtrudeGeometry(stemShape, extrudeSettings);
@@ -262,7 +262,7 @@ function buildHeroKScene({
 }
 
 export function Hero3DK() {
-  const { markWebglReady } = useLandingIntro();
+  const { heroReady, markWebglReady } = useLandingIntro();
 
   return (
     <ChromeWebGLStage
@@ -274,6 +274,7 @@ export function Hero3DK() {
       initialRotOffsetY={-0.28}
       clickSpinRadians={Math.PI * 2}
       watchScroll
+      paused={!heroReady}
       onFirstRender={markWebglReady}
     />
   );

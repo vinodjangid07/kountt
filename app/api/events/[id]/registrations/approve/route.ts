@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { requireOrgMember } from "@/lib/auth";
 import { sendApprovalEmail } from "@/lib/email";
+import { getAppOrigin } from "@/lib/site";
 import type { EventRecord, RegistrationRecord } from "@/types/database";
 
 export async function POST(
@@ -55,7 +56,7 @@ export async function POST(
       EventRecord,
       "id" | "slug" | "title" | "event_date" | "venue" | "qr_checkin_enabled"
     >;
-    const { origin } = new URL(request.url);
+    const origin = getAppOrigin(request);
 
     await Promise.allSettled(
       updatedRows.map((reg) =>

@@ -9,10 +9,10 @@ import {
   type RefAttributes,
 } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Check, ChevronsUpDown, Menu, X } from "lucide-react";
 import { KOUNTT_EASE } from "@/components/motion/primitives";
 import { type IconHandle, useIconHover } from "@animateicons/react";
 import {
@@ -125,6 +125,7 @@ function SignOutIconButton() {
 export function DashboardShell({
   organizationId,
   organizationName,
+  organizations,
   role,
   userId,
   userName,
@@ -134,6 +135,7 @@ export function DashboardShell({
 }: {
   organizationId: string;
   organizationName: string;
+  organizations?: Array<{ id: string; name: string; role: MemberRole }>;
   role: MemberRole;
   userId: string;
   userName: string;
@@ -155,7 +157,36 @@ export function DashboardShell({
   );
 
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [orgMenuOpen, setOrgMenuOpen] = useState(false);
+  const [switchingOrg, setSwitchingOrg] = useState(false);
+
+  const orgList =
+    organizations && organizations.length > 0
+      ? organizations
+      : [{ id: organizationId, name: organizationName, role }];
+
+  async function handleSwitchOrg(targetOrgId: string) {
+    setOrgMenuOpen(false);
+    if (targetOrgId === organizationId || switchingOrg) return;
+    setSwitchingOrg(true);
+    try {
+      const res = await fetch("/api/org/switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId: targetOrgId }),
+      });
+      if (res.ok) {
+        queryClient.clear();
+        setMobileOpen(false);
+        router.push("/dashboard");
+        router.refresh();
+      }
+    } finally {
+      setSwitchingOrg(false);
+    }
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -198,25 +229,76 @@ export function DashboardShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-surface">
-      {/* Brand header aligned with main topbar hairline */}
+      {/* logo */}
       <div className="flex h-14 shrink-0 items-center border-b border-hairline px-5">
         <KounttLogo size="md" href="/dashboard" onClick={closeMobile} />
       </div>
 
-      {/* Navigation body locked to 20px left axis (px-3 + px-2) */}
+      {/* nav */}
       <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-subtle/75 px-2 py-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand text-[11px] font-semibold text-white">
-              {orgInitial}
-            </span>
-            <span className="truncate text-[13px] font-medium text-ink">
-              {organizationName}
-            </span>
-          </div>
-          <span className="shrink-0 text-[11px] font-medium capitalize text-ink-muted">
-            {role}
-          </span>
+        <div className="relative">
+          {orgList.length > 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setOrgMenuOpen((prev) => !prev)}
+                disabled={switchingOrg}
+                className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-subtle/75 px-2 py-2 text-left transition hover:bg-surface-subtle"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand text-[11px] font-semibold text-white">
+                    {orgInitial}
+                  </span>
+                  <span className="truncate text-[13px] font-medium text-ink">
+                    {organizationName}
+                  </span>
+                </div>
+                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+              </button>
+
+              {orgMenuOpen && (
+                <div className="absolute right-0 left-0 z-30 mt-1.5 rounded-lg border border-hairline bg-surface p-1">
+                  {orgList.map((org) => {
+                    const isCurrent = org.id === organizationId;
+                    return (
+                      <button
+                        key={org.id}
+                        type="button"
+                        onClick={() => void handleSwitchOrg(org.id)}
+                        className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${
+                          isCurrent
+                            ? "bg-brand-soft font-medium text-brand"
+                            : "text-ink-secondary hover:bg-canvas hover:text-ink"
+                        }`}
+                      >
+                        <span className="truncate">{org.name}</span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <span className="text-[11px] capitalize text-ink-muted">
+                            {org.role}
+                          </span>
+                          {isCurrent && <Check className="h-3 w-3" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-subtle/75 px-2 py-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand text-[11px] font-semibold text-white">
+                  {orgInitial}
+                </span>
+                <span className="truncate text-[13px] font-medium text-ink">
+                  {organizationName}
+                </span>
+              </div>
+              <span className="shrink-0 text-[11px] font-medium capitalize text-ink-muted">
+                {role}
+              </span>
+            </div>
+          )}
         </div>
 
         <nav className="space-y-0.5">
@@ -320,7 +402,7 @@ export function DashboardShell({
         )}
       </div>
 
-      {/* Compact User Pill locked to same 20px left axis */}
+      {/* user */}
       <div className="shrink-0 border-t border-surface-subtle px-3 py-3">
         <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-subtle/60 px-2 py-1.5">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -352,12 +434,12 @@ export function DashboardShell({
         }}
       >
         <div className="min-h-screen bg-canvas text-ink lg:flex">
-          {/* Desktop Fixed Sidebar */}
+          {/* desktop sidebar */}
           <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-hairline lg:bg-surface">
             {sidebarContent}
           </aside>
 
-          {/* Mobile Topbar */}
+          {/* mobile topbar */}
           <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hairline bg-surface px-4 lg:hidden">
             <div className="flex items-center gap-3">
               <button
@@ -378,7 +460,7 @@ export function DashboardShell({
             </div>
           </div>
 
-          {/* Mobile Animated Drawer */}
+          {/* mobile drawer */}
           <AnimatePresence>
             {mobileOpen && (
               <div className="lg:hidden">
@@ -412,7 +494,7 @@ export function DashboardShell({
             )}
           </AnimatePresence>
 
-          {/* Main Content Area */}
+          {/* main */}
           <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
             <header className="hidden h-14 items-center justify-between border-b border-hairline bg-surface px-8 lg:flex">
               <div className="flex items-center gap-2 text-[13px] text-ink-secondary">

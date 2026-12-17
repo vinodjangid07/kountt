@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
+import { sniffImageFormat } from "@/lib/image-sniff";
 import { checkRateLimit } from "@/lib/rate-limit";
+import type { CustomQuestion } from "@/types/database";
 
 const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/heic",
-]);
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -44,7 +41,22 @@ async function verifyTurnstile(token: string | null, ip: string): Promise<boolea
   return Boolean(data.success);
 }
 
+async function removeUploadedScreenshot(
+  admin: ReturnType<typeof createAdminClient>,
+  path: string | null
+) {
+  if (!admin || !path) return;
+  try {
+    await admin.storage.from("payment-screenshots").remove([path]);
+  } catch {
+    // ignore cleanup failure so the caller still receives the registration error
+  }
+}
+
 export async function POST(request: Request) {
+  let screenshotPath: string | null = null;
+  let adminClient: ReturnType<typeof createAdminClient> = null;
+
   try {
     const ip = getClientIp(request);
     const formData = await request.formData();
@@ -61,6 +73,13 @@ export async function POST(request: Request) {
     if (!eventId || !name || !email || !phone) {
       return NextResponse.json(
         { ok: false, error: "Name, email, and phone are required." },
+        { status: 400 }
+      );
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return NextResponse.json(
+        { ok: false, error: "Please enter a valid email address." },
         { status: 400 }
       );
     }
@@ -97,7 +116,26 @@ export async function POST(request: Request) {
       }
     }
 
-    let screenshotPath: string | null = null;
+    const supabase = await createClient();
+
+    // enforce required custom questions server-side
+    const { data: eventRow } = await supabase
+      .from("events")
+      .select("custom_questions")
+      .eq("id", eventId)
+      .maybeSingle();
+
+    if (eventRow && Array.isArray(eventRow.custom_questions)) {
+      for (const q of eventRow.custom_questions as CustomQuestion[]) {
+        if (q.required && !String(answers[q.id] ?? "").trim()) {
+          return NextResponse.json(
+            { ok: false, error: `${q.label} is required.` },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     const screenshot = formData.get("screenshot");
     if (screenshot instanceof File && screenshot.size > 0) {
       if (screenshot.size > MAX_SCREENSHOT_BYTES) {
@@ -106,15 +144,18 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
-      if (!ALLOWED_MIME_TYPES.has(screenshot.type)) {
+
+      const buffer = Buffer.from(await screenshot.arrayBuffer());
+      const detected = sniffImageFormat(buffer);
+      if (!detected) {
         return NextResponse.json(
-          { ok: false, error: "Screenshot must be a JPG, PNG, or WebP image." },
+          { ok: false, error: "Screenshot must be a valid JPG, PNG, WebP, or HEIC image." },
           { status: 400 }
         );
       }
 
-      const admin = createAdminClient();
-      if (!admin) {
+      adminClient = createAdminClient();
+      if (!adminClient) {
         return NextResponse.json(
           {
             ok: false,
@@ -125,14 +166,11 @@ export async function POST(request: Request) {
         );
       }
 
-      const ext = screenshot.name.split(".").pop()?.toLowerCase() || "jpg";
-      const filePath = `${eventId}/${crypto.randomUUID()}.${ext}`;
-      const buffer = Buffer.from(await screenshot.arrayBuffer());
-
-      const { error: uploadError } = await admin.storage
+      const filePath = `${eventId}/${crypto.randomUUID()}.${detected.ext}`;
+      const { error: uploadError } = await adminClient.storage
         .from("payment-screenshots")
         .upload(filePath, buffer, {
-          contentType: screenshot.type,
+          contentType: detected.contentType,
           upsert: false,
         });
 
@@ -145,7 +183,6 @@ export async function POST(request: Request) {
       screenshotPath = filePath;
     }
 
-    const supabase = await createClient();
     const { data, error: rpcError } = await supabase.rpc("submit_registration", {
       p_event_id: eventId,
       p_name: name,
@@ -157,6 +194,7 @@ export async function POST(request: Request) {
     });
 
     if (rpcError) {
+      await removeUploadedScreenshot(adminClient, screenshotPath);
       return NextResponse.json(
         { ok: false, error: rpcError.message },
         { status: 400 }
@@ -164,6 +202,7 @@ export async function POST(request: Request) {
     }
 
     if (!data?.ok) {
+      await removeUploadedScreenshot(adminClient, screenshotPath);
       return NextResponse.json(
         { ok: false, error: data?.error ?? "Registration failed." },
         { status: 400 }
@@ -176,6 +215,7 @@ export async function POST(request: Request) {
       status: data.status,
     });
   } catch {
+    await removeUploadedScreenshot(adminClient, screenshotPath);
     return NextResponse.json(
       { ok: false, error: "Unexpected error submitting registration." },
       { status: 500 }

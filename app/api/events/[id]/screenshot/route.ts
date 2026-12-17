@@ -16,8 +16,13 @@ export async function GET(
 
   const { searchParams } = new URL(request.url);
   const path = searchParams.get("path") ?? "";
+  const escapedEventId = eventId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const validPathPattern = new RegExp(
+    `^${escapedEventId}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp|heic)$`,
+    "i"
+  );
 
-  if (!path.startsWith(`${eventId}/`)) {
+  if (path.includes("..") || path.includes("\\") || !validPathPattern.test(path)) {
     return NextResponse.json({ ok: false, error: "Invalid screenshot path" }, { status: 400 });
   }
 

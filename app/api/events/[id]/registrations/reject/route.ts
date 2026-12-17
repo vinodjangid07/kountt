@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { requireOrgMember } from "@/lib/auth";
 import { sendRejectionEmail } from "@/lib/email";
+import { getAppOrigin } from "@/lib/site";
 import type { EventRecord, RegistrationRecord } from "@/types/database";
 
 export async function POST(
@@ -54,7 +55,7 @@ export async function POST(
 
     const reg = updated as RegistrationRecord;
     const typedEvent = event as Pick<EventRecord, "id" | "slug" | "title">;
-    const { origin } = new URL(request.url);
+    const origin = getAppOrigin(request);
 
     await Promise.allSettled([
       sendRejectionEmail({
